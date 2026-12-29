@@ -4,73 +4,65 @@
 
 <html lang="fa" dir="rtl">
 <head>
-<script id="ydp-fix-1-1">
+<script id="ydp-android-bridge">
 (function(){
- var wv=/; wv\)/.test(navigator.userAgent)||window.__YDP_WV;
- function note(m){var t=document.createElement('div');t.textContent=m;t.setAttribute('role','status');
-  t.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:2147483647;background:#222;color:#fff;padding:12px;border-radius:12px;text-align:center;direction:rtl';
-  document.body.appendChild(t);setTimeout(function(){t.remove()},4500);}
- function legacy(text){var a=document.createElement('textarea');a.value=text;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;}
- /* کپی: در صورت رد شدن Clipboard API از روش قدیمی استفاده شود */
- var cb=navigator.clipboard,orig=cb&&cb.writeText&&cb.writeText.bind(cb);
- var write=function(t){var f=function(){return legacy(t)?Promise.resolve():Promise.reject(new Error('copy failed'))};return orig?orig(t).catch(f):f();};
- try{if(cb)cb.writeText=write;else Object.defineProperty(navigator,'clipboard',{value:{writeText:write}});}catch(e){}
- if(!wv)return;
- var NATIVE=window.YDPAndroid;
- function viewer(title,body,isHtml){
-  var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#fff;display:flex;flex-direction:column;direction:rtl';
-  var bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:10px;background:#eee;color:#111;align-items:center';
-  var h=document.createElement('b');h.textContent=title;h.style.flex='1';
-  function btn(l,fn){var b=document.createElement('button');b.type='button';b.textContent=l;b.style.cssText='padding:8px 14px;border-radius:10px;border:1px solid #999;background:#fff;color:#111';b.onclick=fn;return b;}
-  var view;
-  if(isHtml){view=document.createElement('iframe');view.setAttribute('sandbox','allow-same-origin');view.srcdoc=body;}
-  else{view=document.createElement('textarea');view.readOnly=true;view.value=body;view.dir='auto';}
-  view.style.cssText='flex:1;width:100%;border:0;padding:8px;background:#fff;color:#111';
-  bar.append(h,btn('کپی متن',function(){var t=isHtml?view.contentDocument.body.innerText:body;write(t).then(function(){note('کپی شد')},function(){note('کپی نشد')})}),btn('بستن',function(){o.remove()}));
-  o.append(bar,view);document.body.appendChild(o);
- }
- /* پنجره چاپ: WebView پنجره جدید ندارد و ممکن است کل برنامه بازنویسی شود */
- var open0=window.open.bind(window);
- window.open=function(u){
-  if(u&&u!=='about:blank')return open0.apply(window,arguments);
-  var html='',shown=false;
-  function show(){if(shown)return;shown=true;setTimeout(function(){viewer('پیش‌نمایش',html,true)},0);}
-  return {document:{open:function(){},write:function(x){html+=x;show()},writeln:function(x){html+=x+'\n';show()},close:show},focus:function(){},print:function(){},close:function(){},addEventListener:function(){}};
- };
- window.print=function(){note('چاپ در این نسخه برنامه پشتیبانی نمی‌شود.')};
- /* دانلود: پوسته برنامه DownloadListener ندارد */
- var blobs={},make=URL.createObjectURL.bind(URL);
- URL.createObjectURL=function(b){var u=make(b);if(b instanceof Blob)blobs[u]=b;return u;};
- function download(a){
-  var b=blobs[a.href];
-  if(b&&NATIVE){var n=a.download||'file',r=new FileReader();r.onload=function(){NATIVE.save(n,b.type||'application/octet-stream',String(r.result).split(',')[1]||'')};r.readAsDataURL(b);return;}
-  if(b&&(/json|text|csv/.test(b.type)||/\.(json|txt|csv|md|html)$/i.test(a.download))){b.text().then(function(t){viewer(a.download+' — متن را کپی و نگه دارید',t,false)});}
-  else note('ذخیره این نوع فایل در این نسخه برنامه پشتیبانی نمی‌شود.');
- }
- var click0=HTMLAnchorElement.prototype.click;
- HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download'))return download(this);return click0.call(this);};
- var NOFILE='انتخاب عکس و PDF در این نسخه برنامه کار نمی‌کند.';
- function pick(input){
-  var acc=input.accept||'';
-  if(!/txt|text|json/.test(acc)){note(NOFILE);return;}
-  var json=/json/.test(acc);
-  var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#fff;color:#111;display:flex;flex-direction:column;gap:8px;padding:12px;direction:rtl';
-  var h=document.createElement('b');h.textContent=json?'متن پشتیبان را اینجا بچسبانید':'متن را اینجا بچسبانید (انتخاب PDF کار نمی‌کند)';
-  var ta=document.createElement('textarea');ta.dir='auto';ta.style.cssText='flex:1;padding:8px;background:#fff;color:#111';
-  function btn(l,fn){var b=document.createElement('button');b.type='button';b.textContent=l;b.style.cssText='padding:12px;border-radius:10px;border:1px solid #999;background:#f4f4f4;color:#111';b.onclick=fn;return b;}
-  o.append(h,ta,btn('افزودن متن',function(){
-   if(!ta.value.trim()){note('متنی وارد نشده است.');return;}
-   var dt=new DataTransfer();dt.items.add(new File([ta.value],json?'backup.json':'متن.txt',{type:json?'application/json':'text/plain'}));
-   input.files=dt.files;o.remove();
-   input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));
-  }),btn('بستن',function(){o.remove()}));
-  document.body.appendChild(o);ta.focus();
- }
- document.addEventListener('click',function(e){
-  var t=e.target;if(!t||!t.closest)return;
-  var a=t.closest('a[download]');if(a){e.preventDefault();download(a);return;}
-  // Let Android WebChromeClient.onShowFileChooser handle native file selection.
- },true);
+  'use strict';
+  function toast(message){
+    if(window.YDPAndroid && typeof YDPAndroid.showToast==='function') YDPAndroid.showToast(message);
+    else {
+      var n=document.createElement('div'); n.textContent=message;
+      n.style.cssText='position:fixed;z-index:2147483647;bottom:90px;left:12px;right:12px;background:#222;color:#fff;padding:12px;border-radius:12px;text-align:center';
+      document.body.appendChild(n); setTimeout(function(){n.remove()},3500);
+    }
+  }
+  var style=document.createElement('style');
+  style.textContent='#ydp-native-upload{position:fixed;z-index:99990;bottom:18px;left:16px;border:0;border-radius:999px;padding:13px 17px;background:#5b3df5;color:#fff;font:700 14px Vazirmatn, sans-serif;box-shadow:0 6px 24px #0004}#ydp-file-modal{position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}#ydp-file-modal .panel{background:#fff;color:#222;border-radius:18px;padding:14px;width:min(100%,720px);max-height:90vh;overflow:auto;direction:rtl}#ydp-file-modal img{max-width:100%;height:auto;display:block;margin:auto}#ydp-file-modal pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto}';
+  document.head.appendChild(style);
+  var input=document.createElement('input');
+  input.type='file'; input.accept='.pdf,image/*,.txt,.csv,.json,.doc,.docx,.xls,.xlsx';
+  input.style.display='none'; input.id='ydp-native-file-input';
+  document.body.appendChild(input);
+  var button=document.createElement('button'); button.type='button'; button.id='ydp-native-upload';
+  button.textContent='📎 بارگذاری فایل'; button.setAttribute('aria-label','بارگذاری و نمایش فایل');
+  button.addEventListener('click',function(){input.click()});
+  document.body.appendChild(button);
+  function modal(title,content){
+    var wrap=document.createElement('div'); wrap.id='ydp-file-modal';
+    var panel=document.createElement('div'); panel.className='panel';
+    var head=document.createElement('div'); head.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px';
+    var h=document.createElement('strong'); h.textContent=title;
+    var close=document.createElement('button'); close.type='button'; close.textContent='بستن'; close.style.cssText='padding:9px 14px;border:0;border-radius:10px;background:#eee;color:#222';
+    close.onclick=function(){wrap.remove()};
+    head.append(h,close); panel.append(head,content); wrap.append(panel); wrap.addEventListener('click',function(e){if(e.target===wrap)wrap.remove()}); document.body.append(wrap);
+  }
+  input.addEventListener('change',function(){
+    var file=input.files&&input.files[0]; if(!file)return;
+    if(file.size>40*1024*1024){toast('حداکثر حجم فایل ۴۰ مگابایت است.');input.value='';return;}
+    if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+      if(!window.YDPAndroid||typeof YDPAndroid.openPdf!=='function'){var frame=document.createElement('iframe');frame.src=URL.createObjectURL(file);frame.style.cssText='width:100%;height:75vh;border:0';modal(file.name,frame);return;}
+      var reader=new FileReader();
+      reader.onload=function(){try{var b64=String(reader.result).split(',')[1]||'';YDPAndroid.openPdf(file.name,b64)}catch(e){toast('خطا در باز کردن PDF')}};
+      reader.onerror=function(){toast('خواندن فایل PDF ناموفق بود')};
+      reader.readAsDataURL(file);
+    } else if(file.type.startsWith('image/')){
+      var img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);modal(file.name,img);
+    } else if(/text|json|csv/.test(file.type)||/\.(txt|csv|json|md)$/i.test(file.name)){
+      var reader2=new FileReader();reader2.onload=function(){var pre=document.createElement('pre');pre.textContent=String(reader2.result||'');modal(file.name,pre)};reader2.onerror=function(){toast('خواندن فایل ناموفق بود')};reader2.readAsText(file);
+    } else {
+      toast('این نوع فایل انتخاب شد؛ پیش‌نمایش مستقیم آن پشتیبانی نمی‌شود.');
+    }
+    input.value='';
+  });
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[download]'):null;
+    if(!a)return;
+    var href=a.href||'',name=a.download||'YarDarsPro-file';
+    if(!window.YDPAndroid||!href.startsWith('blob:'))return;
+    e.preventDefault();
+    fetch(href).then(function(r){return r.blob()}).then(function(blob){
+      var fr=new FileReader();fr.onload=function(){YDPAndroid.save(name,blob.type||'application/octet-stream',String(fr.result).split(',')[1]||'')};fr.readAsDataURL(blob);
+    }).catch(function(){toast('آماده‌سازی فایل برای ذخیره ناموفق بود')});
+  },true);
 })();
 </script>
 
