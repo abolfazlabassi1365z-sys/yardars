@@ -7,6 +7,7 @@
 <script id="ydp-android-bridge">
 (function(){
   'use strict';
+  function boot(){
   function toast(message){
     if(window.YDPAndroid && typeof YDPAndroid.showToast==='function') YDPAndroid.showToast(message);
     else {
@@ -63,6 +64,8 @@
       var fr=new FileReader();fr.onload=function(){YDPAndroid.save(name,blob.type||'application/octet-stream',String(fr.result).split(',')[1]||'')};fr.readAsDataURL(blob);
     }).catch(function(){toast('آماده‌سازی فایل برای ذخیره ناموفق بود')});
   },true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
 
