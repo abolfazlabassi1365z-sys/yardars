@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ir.yardarspro.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ir.yardarspro.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 26
+        versionName '2.6.0'
+    }
+}
