@@ -69,10 +69,8 @@
  document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
   var a=t.closest('a[download]');if(a){e.preventDefault();download(a);return;}
-  if(!NATIVE&&t.matches('input[type=file]')){e.preventDefault();pick(t);}
+  // Let Android WebChromeClient.onShowFileChooser handle native file selection.
  },true);
- var ic=HTMLInputElement.prototype.click;
- HTMLInputElement.prototype.click=function(){if(!NATIVE&&this.type==='file'){pick(this);return;}return ic.call(this);};
 })();
 </script>
 
